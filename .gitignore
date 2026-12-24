@@ -1,0 +1,5 @@
+# Keep Firebase security rules & local secrets out of public GitHub Pages repo
+database.rules.json
+.firebase/
+.env
+*.local

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LoveHealth • Mehmet & Yaren</title>
+
+  <!-- PWA & iOS / Android Mobile App Meta -->
+  <meta name="theme-color" content="#B3E5FC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LoveHealth" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="./vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="./js/app.js" defer></script>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modern PIN Lock Screen -->
+  <div id="pinOverlay" class="pin-overlay">
+    <div class="pin-card">
+      <div class="pin-emblem">
+        <img src="./icons/icon.svg" alt="LoveHealth" />
+      </div>
+      <div class="pin-title">LoveHealth</div>
+      <div class="pin-sub">Mehmet &amp; Yaren</div>
+      <div id="pinDots" class="pin-dots" aria-label="PIN">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div id="pinError" class="pin-error"></div>
+      <div class="keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn ghost" id="pinClearBtn">Temizle</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn ghost" id="pinBackBtn">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="./icons/icon.svg" alt="Logo" />
+        </div>
+        <div>
+          <div class="brand-title">LoveHealth</div>
+          <div class="brand-sub">Mehmet &amp; Yaren</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="syncStatusPill" class="sync-pill" title="Senkronizasyon ve Ayarlar">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Local</span>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Ayarlar">⚙️</button>
+        <button id="lockBtn" class="icon-btn" title="Kilitle">🔒</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- HOME VIEW (Vibrant, Cardless Flowing Layout) -->
+      <section id="view-home" class="view-panel active">
+        <!-- Challenge Hero Block -->
+        <div class="challenge-hero">
+          <div class="challenge-top">
+            <div>
+              <div class="challenge-name" id="challengeTitleBadge">3 Aylık Büyük Söz</div>
+              <div class="challenge-dates" id="challengeDatesText">23 Ara → 23 Mar</div>
+            </div>
+            <div class="hero-right">
+              <div class="days-pill mono" id="daysRemainingPill">89 gün kaldı</div>
+              <button id="editGoalsBtn" class="hero-edit-btn" title="Hedef ve Süreyi Düzenle">✏️</button>
+            </div>
+          </div>
+
+          <div class="race-bars" id="challengeRaceBars"></div>
+
+          <div class="challenge-foot">
+            <span id="timelineElapsedText">1 / 90. gün</span>
+            <span id="latestQuoteInline">Hedefe birlikte!</span>
+          </div>
+        </div>
+
+        <!-- Bold Green & Red-Coral Competitor Blocks -->
+        <div class="versus-grid" id="versusGrid"></div>
+
+        <!-- Seamless Competition Chart Section -->
+        <div class="padded-section">
+          <div class="section-head">
+            <div class="section-title">Rekabet Grafiği</div>
+            <div class="segmented" id="compModeToggle">
+              <button class="seg-btn active" data-mode="progress">İlerleme %</button>
+              <button class="seg-btn" data-mode="weight">Kilo</button>
+            </div>
+          </div>
+          <div class="surface-box">
+            <div class="chart-box">
+              <canvas id="competitionChart"></canvas>
+            </div>
+            <div class="chart-legend-custom">
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--green);"></span> Mehmet</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--red);"></span> Yaren</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simple Daily Compliance Summary -->
+        <div class="padded-section">
+          <div class="section-head">
+            <div class="section-title">Bugünün Uyumu</div>
+            <div class="section-sub">İşaretlemek için isme dokun</div>
+          </div>
+          <div class="compliance-list" id="homeComplianceList"></div>
+        </div>
+      </section>
+
+      <!-- INDIVIDUAL USER VIEW (Mehmet or Yaren) -->
+      <section id="view-user" class="view-panel"></section>
+
+      <!-- HISTORY / DATA TABLE VIEW -->
+      <section id="view-history" class="view-panel"></section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-ico">🏆</span>
+        <span>Rekabet</span>
+      </button>
+      <button class="nav-item" data-tab="mehmet">
+        <span class="nav-ico">⚡</span>
+        <span>Mehmet</span>
+      </button>
+      <button class="fab-add" id="fabAddBtn" title="Ölçüm Ekle">+</button>
+      <button class="nav-item" data-tab="yaren">
+        <span class="nav-ico">🔥</span>
+        <span>Yaren</span>
+      </button>
+      <button class="nav-item" data-tab="history">
+        <span class="nav-ico">📋</span>
+        <span>Tablo</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Measurement Entry Modal -->
+  <div id="entryModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-head" style="margin-bottom:12px;">
+        <div>
+          <div class="section-title" id="entryModalTitle">Yeni Tartım Ekle</div>
+          <div class="section-sub">Geçmiş tarih seçebilir, hızlı veya tüm verileri girebilirsin</div>
+        </div>
+        <button class="mini-btn" id="closeEntryModal">✕</button>
+      </div>
+
+      <form id="entryForm">
+        <input type="hidden" id="entryEditId" />
+        <div class="checkin-who-tabs" id="entryUserTabs">
+          <button type="button" class="who-pill active mehmet" data-entry-user="mehmet">Mehmet</button>
+          <button type="button" class="who-pill yaren" data-entry-user="yaren">Yaren</button>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+          <div class="segmented" id="entryModeToggle">
+            <button type="button" class="seg-btn active" data-entry-mode="quick">Sadece Kilo</button>
+            <button type="button" class="seg-btn" data-entry-mode="full">Tüm Zepp Life</button>
+          </div>
+          <button type="button" class="btn-chip" id="copyLastEntryBtn">↺ Öncekini Doldur</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="entryDate">Tarih</label>
+            <input class="input-field" id="entryDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryTime">Saat</label>
+            <input class="input-field" id="entryTime" type="time" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="entryWeight">Ağırlık (kg) *</label>
+            <input class="input-field mono" id="entryWeight" type="number" step="0.01" min="30" max="250" placeholder="Örn: 89.40" required />
+          </div>
+        </div>
+
+        <div id="fullMetricsFields" class="form-grid hidden" style="margin-top:10px;">
+          <div class="form-group">
+            <label class="form-label" for="entryScore">Vücut Puanı</label>
+            <input class="input-field mono" id="entryScore" type="number" step="1" min="0" max="100" placeholder="48" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryBodyType">Vücut Tipi</label>
+            <input class="input-field" id="entryBodyType" type="text" placeholder="Tıknaz / Dengeli" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryBmi">VKE (Boşsa oto)</label>
+            <input class="input-field mono" id="entryBmi" type="number" step="0.1" placeholder="30.6" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryFat">Vücut Yağı (%)</label>
+            <input class="input-field mono" id="entryFat" type="number" step="0.1" placeholder="30.2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryWater">Su (%)</label>
+            <input class="input-field mono" id="entryWater" type="number" step="0.1" placeholder="49.8" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryBmr">Bazal Met. (kcal)</label>
+            <input class="input-field mono" id="entryBmr" type="number" step="1" placeholder="1885" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryVisceral">Viseral Yağ</label>
+            <input class="input-field mono" id="entryVisceral" type="number" step="1" placeholder="12" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryProtein">Protein (%)</label>
+            <input class="input-field mono" id="entryProtein" type="number" step="0.1" placeholder="16.4" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryMuscle">Kas (kg)</label>
+            <input class="input-field mono" id="entryMuscle" type="number" step="0.01" placeholder="60.69" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entryBone">Kemik Kütlesi (kg)</label>
+            <input class="input-field mono" id="entryBone" type="number" step="0.01" placeholder="3.26" />
+          </div>
+        </div>
+
+        <div class="form-group full" style="margin-top:10px;">
+          <label class="form-label" for="entryNote">Not (Opsiyonel)</label>
+          <input class="input-field" id="entryNote" type="text" maxlength="100" placeholder="Sabah aç karnına" />
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button type="button" class="btn-secondary" id="cancelEntryBtn" style="flex:1;">Vazgeç</button>
+          <button type="submit" class="btn-primary" id="saveEntryBtn" style="flex:2;">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Goals & Challenge Dates Modal -->
+  <div id="goalsModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-head" style="margin-bottom:12px;">
+        <div>
+          <div class="section-title">Hedef &amp; Süre Ayarları</div>
+          <div class="section-sub">Başlangıç, hedef ve tarihleri manuel düzenle</div>
+        </div>
+        <button class="mini-btn" id="closeGoalsModal">✕</button>
+      </div>
+      <form id="goalsForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="goalTitle">Yarışma Başlığı</label>
+            <input class="input-field" id="goalTitle" type="text" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalStartDate">Başlangıç Tarihi</label>
+            <input class="input-field" id="goalStartDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalEndDate">Bitiş Tarihi</label>
+            <input class="input-field" id="goalEndDate" type="date" required />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div style="font-weight:800; color: var(--green); margin-bottom:8px;">Mehmet</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="mStartWeight">Başlangıç (kg)</label>
+            <input class="input-field mono" id="mStartWeight" type="number" step="0.1" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mTargetWeight">Hedef (kg)</label>
+            <input class="input-field mono" id="mTargetWeight" type="number" step="0.1" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="mHeight">Boy (cm)</label>
+            <input class="input-field mono" id="mHeight" type="number" step="1" required />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div style="font-weight:800; color: var(--red); margin-bottom:8px;">Yaren</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="yStartWeight">Başlangıç (kg)</label>
+            <input class="input-field mono" id="yStartWeight" type="number" step="0.1" placeholder="İlk ölçümle dolar" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="yTargetWeight">Hedef (kg)</label>
+            <input class="input-field mono" id="yTargetWeight" type="number" step="0.1" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="yHeight">Boy (cm)</label>
+            <input class="input-field mono" id="yHeight" type="number" step="1" required />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button type="button" class="btn-secondary" id="cancelGoalsBtn" style="flex:1;">İptal</button>
+          <button type="submit" class="btn-primary ink" style="flex:2;">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Firebase Cloud Sync Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-head" style="margin-bottom:12px;">
+        <div>
+          <div class="section-title">Ayarlar &amp; Bulut Senkron</div>
+          <div class="section-sub">Firebase Realtime Database ile iki cihazda anlık ortak veri</div>
+        </div>
+        <button class="mini-btn" id="closeSettingsModal">✕</button>
+      </div>
+
+      <form id="firebaseForm">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <label style="font-size:0.85rem; font-weight:800;">🔥 Firebase Canlı Senkronizasyon</label>
+          <input type="checkbox" id="fbEnabled" checked style="width:20px; height:20px; accent-color: var(--green);" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="fbDbUrl">Realtime Database Adresi</label>
+            <input class="input-field mono" id="fbDbUrl" type="url" placeholder="https://....firebasedatabase.app" required />
+          </div>
+        </div>
+        <div id="fbStatusHint" style="font-size:0.75rem; font-weight:700; color:var(--fg-soft); margin-top:8px;">
+          PIN ile şifrelenmiş özel kasaya otomatik bağlanır; telefonlarda ekstra token gerekmez.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button type="submit" class="btn-primary ink" style="flex:1;">Kaydet</button>
+          <button type="button" class="btn-secondary" id="fbTestBtn">Test Et</button>
+          <button type="button" class="btn-secondary" id="fbPullBtn">↓ Çek</button>
+          <button type="button" class="btn-secondary" id="fbPushBtn">↑ Gönder</button>
+        </div>
+      </form>
+
+      <div class="divider"></div>
+      <div style="font-weight:800; font-size:0.86rem; margin-bottom:8px;">Yedekleme &amp; Sıfırlama</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="exportJsonBtn" style="flex:1;">JSON İndir</button>
+        <label class="btn-secondary" style="flex:1; text-align:center; cursor:pointer;">
+          JSON Yükle
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button type="button" class="btn-secondary" id="resetDataBtn" style="color:var(--red);">Sıfırla</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
