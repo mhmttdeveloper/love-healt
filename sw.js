@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lovehealth-v14';
+const CACHE_NAME = 'lovehealth-v15';
 const STATIC_ASSETS = [
   './',
   './index.html',
